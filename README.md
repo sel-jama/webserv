@@ -4,6 +4,8 @@
 
 An HTTP server built from sockets for the 42 curriculum. Follow a request from the listening socket through parsing, route selection, and response generation.
 
+![An HTTP request. A parsed request is dispatched before a response is written.](docs/project-diagram.svg)
+
 ## Inside the server
 
 | Component | What to read |

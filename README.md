@@ -1,31 +1,24 @@
 # Webserv
 
-> C++98 · HTTP · POSIX sockets
+A C++98 HTTP server built on POSIX sockets. The project includes request parsing, configuration-based routing, static file responses, CGI execution, and GET, POST, and DELETE handling.
 
-An HTTP server built from sockets for the 42 curriculum. Follow a request from the listening socket through parsing, route selection, and response generation.
+## Follow a GET request
 
-![An HTTP request. A parsed request is dispatched before a response is written.](docs/project-diagram.svg)
-
-## Inside the server
-
-| Component | What to read |
+| At the server | Implementation |
 | --- | --- |
-| Connection handling and configuration | [`sock2/`](sock2/) |
-| HTTP request parsing | [`Request/`](Request/) |
-| Response building and method dispatch | [`Response/`](Response/) |
-| CGI handling | [`cgi/`](cgi/) |
+| Accept a connection and read the client’s bytes | [Socket infrastructure](sock2/src/) |
+| Interpret the request line and headers | [Request parser](Request/ParseRequest.cpp) |
+| Decide how to handle the method and build a reply | [Method dispatch](Response/Method.cpp) · [Response](Response/Response.cpp) |
+| Execute a configured CGI handler when the route requires it | [CGI handling](cgi/handleCgi.cpp) |
 
-The implementation includes static file handling, GET/POST/DELETE dispatch, and CGI execution. The [Makefile](Makefile) builds an executable named `Webserver`.
+## Serve a local directory
 
-## Run locally
+1. On a Unix-like system with Make and a C++ compiler, run `make`.
+2. Copy [config2.conf](sock2/configfiles/config2.conf) to `local.conf`. Replace the machine-specific document roots and any CGI interpreter paths. [myroot/](myroot/) contains sample site files.
+3. Start the case-sensitive executable and inspect the response from a route you configured.
 
-Use a Unix-like system with Make and a C++ compiler. Copy the example configuration and edit its filesystem paths for your machine. In particular, the original `root` entries point to directories from the development environment.
-
-~~~bash
-make
-cp sock2/configfiles/config2.conf local.conf
-# Set root and any CGI interpreter paths in local.conf before starting.
+~~~sh
 ./Webserver local.conf
 ~~~
 
-The sample listens on `127.0.0.1:10000`. Open a matching route on that address after adapting the config. [`myroot/`](myroot/) contains sample content that can be used as a document root.
+In a second terminal, run `curl -i http://127.0.0.1:10000/` if you kept the sample listener. The `-i` flag shows the status line and response headers alongside the body.
